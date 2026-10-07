@@ -1,0 +1,16 @@
+@import "../styles/pb-design-system.css";
+@import "../styles/pb-scrub.css";
+@import "../styles/pb-icons.css";
+@import "../styles/pb-home.css";
+@import "../styles/pb-article.css";
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #141613;
+}
+
+body {
+  overflow-x: clip;
+}

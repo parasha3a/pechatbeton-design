@@ -1,0 +1,108 @@
+/* Scroll-scrubbed technology sequence (frames extracted from the assembly video). */
+.pb-scrub{padding-block:0}
+.pb-scrub__sticky{padding-block:112px}
+.pb-scrub__head{margin-bottom:34px}
+.pb-scrub__head .pb-h2{font-size:clamp(28px,3.4vw,48px)}
+.pb-scrub__head .pb-kicker{margin-bottom:16px!important}
+.pb-scrub__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,76px);align-items:center}
+.pb-scrub__visual{position:relative;margin:0;background:radial-gradient(ellipse at 48% 40%,#2a302a 0%,#191e19 60%,#121612 100%);border:1px solid #c2b58f30;box-shadow:inset 0 1px 0 #eee4c712,0 24px 64px -32px #0009;overflow:hidden;aspect-ratio:1/1;width:100%;max-width:640px;justify-self:start}
+.pb-scrub__poster,.pb-scrub__canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pb-scrub__canvas{display:none}
+.pb-scrub__caption{position:absolute;left:0;right:0;bottom:0;display:grid;gap:10px;padding:46px 20px 16px;background:linear-gradient(0deg,#0c0f0bdd,transparent);font-size:14px;color:#d8dccd;font-variant-numeric:tabular-nums}
+.pb-scrub__bar{display:block;height:2px;background:#c2b58f26}
+.pb-scrub__bar i{display:block;height:2px;transform-origin:left;background:linear-gradient(90deg,#756c50,#d7c89e);transition:transform .12s linear}
+
+/* Steps: vertical rail that fills with scroll progress, cards that open smoothly */
+.pb-scrub__steps{position:relative;list-style:none;margin:0;padding:0 0 0 0;display:grid;gap:10px}
+.pb-scrub__steps::before,.pb-scrub__steps::after{content:"";position:absolute;left:35px;top:34px;bottom:34px;width:1px;background:var(--pb-line)}
+.pb-scrub__steps::after{background:var(--pb-accent);transform-origin:top;transform:scaleY(var(--p,1));transition:transform .15s linear}
+.pb-scrub__step{position:relative;background:transparent;border:1px solid transparent;transition:background .35s,border-color .35s}
+.pb-scrub__step button{position:relative;z-index:1;display:grid;grid-template-columns:48px 1fr;gap:16px;width:100%;text-align:left;background:none;border:0;padding:14px 18px 14px 12px;color:inherit}
+.pb-scrub__step button:disabled{cursor:default}
+.pb-scrub__num{display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--pb-line);border-radius:50%;background:var(--pb-bg);font-size:12px;letter-spacing:.04em;color:var(--pb-muted);transition:background .35s,color .35s,border-color .35s,transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+.pb-scrub__step--reached .pb-scrub__num{border-color:var(--pb-accent);color:var(--pb-accent)}
+.pb-scrub__step--current .pb-scrub__num{background:var(--pb-accent);color:#171a14;transform:scale(1.08);box-shadow:0 0 0 7px #c2b58f1c}
+.pb-scrub__body{align-self:center;min-width:0}
+.pb-scrub__body h3{font-size:17px;line-height:1.4;letter-spacing:-.02em;font-weight:550;color:var(--pb-muted);transition:color .3s}
+.pb-scrub__step--reached .pb-scrub__body h3{color:#d9ddcf}
+.pb-scrub__step--current .pb-scrub__body h3{color:#e8dcb8}
+.pb-scrub__more{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1)}
+.pb-scrub__more p{margin:0;min-height:0;overflow:hidden;padding-top:8px;font-size:14px;line-height:1.7;color:var(--pb-muted);opacity:1;transition:opacity .35s ease}
+
+/* Active (JS) mode: tall section, sticky stage, scroll drives the frame. */
+.pb-scrub--active{height:420vh}
+.pb-scrub--active .pb-scrub__sticky{position:sticky;top:92px;height:calc(100svh - 92px);padding-block:20px;display:flex;align-items:center;overflow:hidden}
+.pb-scrub--active .pb-scrub__sticky>.pb-shell{width:min(1440px,100% - 112px)}
+.pb-scrub--active .pb-scrub__head{margin-bottom:18px}
+.pb-scrub--active .pb-scrub__head .pb-h2{font-size:clamp(26px,3vw,42px)}
+.pb-scrub--active .pb-scrub__head .pb-kicker{margin-bottom:12px!important}
+.pb-scrub--ready .pb-scrub__poster{display:none}
+.pb-scrub--ready .pb-scrub__canvas{display:block}
+.pb-scrub--active .pb-scrub__visual{width:min(100%,calc(100svh - 92px - 160px))}
+.pb-scrub--active .pb-scrub__more{grid-template-rows:0fr}
+.pb-scrub--active .pb-scrub__more p{opacity:0;padding-top:0;transition:opacity .25s ease,padding .45s cubic-bezier(.2,.7,.2,1)}
+.pb-scrub--active .pb-scrub__step--current{background:var(--pb-surface);border-color:#c2b58f55}
+.pb-scrub--active .pb-scrub__step--current .pb-scrub__more{grid-template-rows:1fr}
+.pb-scrub--active .pb-scrub__step--current .pb-scrub__more p{opacity:1;padding-top:8px;transition-delay:.12s}
+.pb-scrub--active .pb-scrub__step:not(.pb-scrub__step--current):hover{background:#c2b58f0a}
+.pb-scrub--active .pb-scrub__step button{padding-block:10px}
+
+@media(max-width:800px){
+  .pb-scrub__sticky{padding-block:72px}
+  .pb-scrub__grid{grid-template-columns:1fr;gap:18px}
+  .pb-scrub__visual{max-width:100%}
+  .pb-scrub--active{height:380vh}
+  .pb-scrub--active .pb-scrub__sticky{top:76px;height:calc(100svh - 76px)}
+  .pb-scrub--active .pb-scrub__sticky>.pb-shell{width:calc(100% - 40px)}
+  .pb-scrub--active .pb-scrub__head{margin-bottom:10px}
+  .pb-scrub--active .pb-scrub__head .pb-h2{font-size:24px}
+  .pb-scrub--active .pb-scrub__head .pb-kicker{display:none}
+  .pb-scrub--active .pb-scrub__visual{width:min(100%,calc(100svh - 76px - 250px))}
+  .pb-scrub--active .pb-scrub__steps::before,.pb-scrub--active .pb-scrub__steps::after{display:none}
+  .pb-scrub--active .pb-scrub__step{display:none}
+  .pb-scrub--active .pb-scrub__step--current{display:block}
+}
+@media(prefers-reduced-motion:reduce){
+  .pb-scrub--active{height:auto}
+  .pb-scrub__more,.pb-scrub__more p,.pb-scrub__num,.pb-scrub__steps::after{transition:none!important}
+}
+
+/* Normal (non-pinned) layout: landscape phones, reduced motion, no JS */
+.pb-scrub:not(.pb-scrub--active) .pb-scrub__caption{display:none}
+@media(max-width:1100px) and (min-width:801px){
+  .pb-scrub__grid{gap:32px}
+  .pb-scrub__step button{padding:12px 14px 12px 8px}
+}
+.pb-scrub:not(.pb-scrub--active) .pb-scrub__grid{align-items:start}
+/* Portrait tablets: picture on top, compact step list below, so the pinned stage still fits */
+@media(min-width:801px) and (max-width:1100px) and (orientation:portrait){
+  .pb-scrub__grid{grid-template-columns:1fr;gap:20px;justify-items:center}
+  .pb-scrub--active .pb-scrub__visual,.pb-scrub__visual{width:min(100%,440px);justify-self:center}
+  .pb-scrub__steps{width:min(100%,560px)}
+  .pb-scrub--active .pb-scrub__step button{padding-block:6px}
+  .pb-scrub__num{width:38px;height:38px}
+  .pb-scrub__step button{grid-template-columns:40px 1fr}
+  .pb-scrub__steps::before,.pb-scrub__steps::after{left:29px;top:26px;bottom:26px}
+}
+
+/* Landscape phones (short viewport): picture on the left, heading + current step on the right, all pinned */
+@media(max-height:620px) and (orientation:landscape){
+  .pb-scrub--active{height:520vh}
+  .pb-scrub--active .pb-scrub__sticky{top:76px;height:calc(100svh - 76px);padding:10px 0;align-items:center}
+  .pb-scrub--active .pb-scrub__sticky>.pb-shell{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:clamp(20px,4vw,48px);align-items:center;width:calc(100% - 48px)}
+  .pb-scrub--active .pb-scrub__grid{display:contents}
+  .pb-scrub--active .pb-scrub__head{grid-column:2;grid-row:1;margin:0 0 10px;align-self:end}
+  .pb-scrub--active .pb-scrub__head .pb-kicker{display:none}
+  .pb-scrub--active .pb-scrub__head .pb-h2{font-size:clamp(18px,2.6vw,26px);line-height:1.15}
+  .pb-scrub--active .pb-scrub__visual{grid-column:1;grid-row:1/3;width:min(calc(100svh - 76px - 24px),44vw);max-width:none;justify-self:start}
+  .pb-scrub--active .pb-scrub__caption{padding:28px 12px 10px;font-size:11px}
+  .pb-scrub--active .pb-scrub__caption>span:first-child{display:none}
+  .pb-scrub--active .pb-scrub__steps{grid-column:2;grid-row:2;align-self:start;width:auto}
+  .pb-scrub--active .pb-scrub__steps::before,.pb-scrub--active .pb-scrub__steps::after{display:none}
+  .pb-scrub--active .pb-scrub__step{display:none}
+  .pb-scrub--active .pb-scrub__step--current{display:block}
+  .pb-scrub--active .pb-scrub__step button{padding:10px 12px 10px 10px;grid-template-columns:36px 1fr;gap:12px}
+  .pb-scrub--active .pb-scrub__num{width:34px;height:34px;font-size:11px}
+  .pb-scrub--active .pb-scrub__body h3{font-size:15px}
+  .pb-scrub--active .pb-scrub__more p{font-size:12.5px;line-height:1.55}
+}

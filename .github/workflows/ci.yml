@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:seo-config
+      - run: npm run test:content
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://pechatbeton.ru
+          NEXT_PUBLIC_YANDEX_METRICA_ID: "103334625"
+      - name: Check rendered SEO and HTTP status codes
+        env:
+          DATA_DIR: ${{ runner.temp }}/crm-data
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3100 > /tmp/pechatbeton-next.log 2>&1 &
+          APP_PID=$!
+          trap 'kill "$APP_PID"' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3100/api/health > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run audit:seo -- --base-url http://127.0.0.1:3100
+      - name: Show server log on failure
+        if: failure()
+        run: cat /tmp/pechatbeton-next.log || true

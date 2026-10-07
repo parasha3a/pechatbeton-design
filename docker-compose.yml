@@ -1,0 +1,41 @@
+# Runs on the VPS. CI builds the image and pushes it to GHCR; this file only pulls and runs it.
+# deploy.yml copies this file and the Caddyfile to /opt/pechatbeton on every deploy and writes
+# APP_IMAGE (ghcr.io/<owner>/<repo>:latest) into the server's .env, so nothing needs editing here.
+services:
+  app:
+    image: ${APP_IMAGE:?APP_IMAGE is set by the deploy workflow (see README)}
+    restart: unless-stopped
+    environment:
+      - NEXT_PUBLIC_SITE_URL=https://pechatbeton.ru
+      - NEXT_PUBLIC_YANDEX_METRICA_ID=103334625
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+      - TELEGRAM_ADMIN_IDS=${TELEGRAM_ADMIN_IDS}
+      - TELEGRAM_WEBHOOK_SECRET=${TELEGRAM_WEBHOOK_SECRET}
+    volumes:
+      - crm_data:/app/data
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(r.status!==200)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  crm_data:
+  caddy_data:
+  caddy_config:
